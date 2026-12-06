@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>한국사 2 퀴즈</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#687386;--line:#e4e8ef;--blue:#315efb;--pale:#eef2ff}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(720px,100%);background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,38px);box-shadow:0 18px 60px #18264a12}
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}.tag{background:var(--pale);color:var(--blue);padding:6px 10px;border-radius:99px;font-weight:700}
+h1{font-size:clamp(25px,5vw,36px);margin:18px 0 8px}p{line-height:1.65}.sub{color:var(--muted);margin-top:0}.bar{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:22px 0}.fill{height:100%;background:var(--blue);width:0;transition:width .2s}
+.question{font-size:21px;font-weight:750;line-height:1.5;margin:22px 0}.answers{display:grid;gap:10px}.answers button{border:1px solid var(--line);background:white;color:var(--ink);padding:15px 16px;text-align:left;border-radius:13px;font-size:16px;cursor:pointer}.answers button:hover:not(:disabled){border-color:var(--blue);background:#f8f9ff}.answers button:disabled{cursor:default}.answers button.correct{border-color:#16834a;background:#edfaf2}.answers button.wrong{border-color:#c33;background:#fff1f1}
+.feedback{padding:14px;border-radius:12px;background:#f4f6fa;margin-top:16px;line-height:1.6}.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}button.primary,.actions button{border:0;border-radius:12px;padding:13px 18px;font-weight:750;font-size:15px;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#eef1f6;color:var(--ink)}.hide{display:none}.score{font-size:52px;font-weight:850;color:var(--blue);margin:10px 0}.small{font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<div class="top"><span>한국사 2 · 시험 대비</span><span class="tag" id="mode">객관식 퀴즈</span></div>
+<section id="start"><h1>한국사 핵심 퀴즈</h1><p class="sub">독립운동부터 민주화 운동까지, 핵심 사건과 인물을 확인하는 퀴즈야.</p><p>총 15문제 · 보기 4개 · 오답 해설 제공 · 다시 풀기 가능</p><button class="primary" id="begin">퀴즈 시작</button><p class="small">문항은 앞서 정리한 학습 내용으로 구성했어.</p></section>
+<section id="play" class="hide"><div class="top"><span id="count">1 / 15</span><span id="points">점수 0</span></div><div class="bar"><div class="fill" id="fill"></div></div><div class="question" id="question"></div><div class="answers" id="answers"></div><div id="feedback" class="feedback hide"></div><div class="actions"><button class="primary hide" id="next">다음 문제</button></div></section>
+<section id="end" class="hide"><h1>퀴즈 완료</h1><div class="score" id="finalscore">0점</div><p id="resultline"></p><div class="actions"><button class="primary" id="retry">다시 풀기</button><button class="secondary" id="review">오답 확인</button></div><div id="wronglist" class="hide"></div></section>
+</main>
+<script>
+const bank=[
+["1920년대 농민 운동의 대표적 사건으로 정리된 것은?",["암태도 소작 쟁의","봉오동 전투","쌍성보 전투","4·19 혁명"],0,"1923년 암태도 소작 쟁의가 대표 사례로 정리되어 있어."],
+["1920년대 노동 운동의 대표적 사례로 제시된 것은?",["원산 총파업","대전자령 전투","자유시참변","6·10 민주 항쟁"],0,"1929년 원산 총파업이 대표 사례야."],
+["봉오동 전투와 관련된 인물은?",["홍범도","양세봉","지청천","김구"],0,"봉오동 전투는 홍범도의 대한독립군 등이 참여한 전투로 정리되어 있어."],
+["청산리 대첩에서 북로군정서를 이끈 인물은?",["김좌진","이승만","박은식","김규식"],0,"북로군정서는 김좌진이 이끌었어."],
+["1927년 창립된 민족 협동 전선 단체는?",["신간회","한국광복군","대한독립군단","조선혁명군"],0,"신간회는 1927년 2월 창립된 민족 유일당 운동 계열 단체야."],
+["신간회가 광주 학생 항일 운동 이후 파견한 것은?",["진상 조사단","한국광복군","국민대표회의","미국위원부"],0,"신간회는 1929년 광주 학생 항일 운동 이후 진상 조사단을 파견했어."],
+["『조선상고사』를 저술한 인물은?",["신채호","박은식","홍명희","이상재"],0,"신채호는 고대사를 연구했고 『조선상고사』를 저술했어."],
+["『한국통사』와 민족혼을 강조한 인물은?",["박은식","신채호","김좌진","양세봉"],0,"박은식은 근대사를 연구하고 『한국통사』를 저술했어."],
+["1930년대 한국독립군을 이끈 인물은?",["지청천","양세봉","홍범도","안중근"],0,"한국독립군은 지청천이 이끈 것으로 정리되어 있어."],
+["조선혁명군을 이끈 인물은?",["양세봉","지청천","김구","김원봉"],0,"조선혁명군의 지휘자는 양세봉이야."],
+["대한민국 임시 정부가 한국광복군을 창설한 해는?",["1940년","1919년","1927년","1945년"],0,"한국광복군은 1940년 충칭에서 창설되었어."],
+["한국광복군의 총사령관으로 정리된 인물은?",["지청천","김좌진","홍범도","이동휘"],0,"한국광복군 총사령관은 지청천이야."],
+["모스크바 3국 외상 회의가 열린 해는?",["1945년","1919년","1923년","1950년"],0,"모스크바 3국 외상 회의는 1945년 12월에 열렸어."],
+["4·19 혁명의 직접적 배경으로 제시된 부정 선거는?",["3·15 부정 선거","5·16 군사 정변","유신 헌법","6·29 선언"],0,"3·15 부정 선거가 4·19 혁명의 직접적 배경이 되었어."],
+["6·29 민주화 선언을 발표한 인물은?",["노태우","전두환","김구","이승만"],0,"1987년 6월 29일 노태우가 대통령 직선제 개헌 등을 약속했어."]
+];
+let order=[],idx=0,score=0,wrong=[];
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(){order=shuffle(bank);idx=0;score=0;wrong=[];$("start").classList.add("hide");$("end").classList.add("hide");$("play").classList.remove("hide");show()}
+function show(){const q=order[idx];$("count").textContent=(idx+1)+" / "+order.length;$("points").textContent="점수 "+score;$("fill").style.width=(idx/order.length*100)+"%";$("question").textContent=q[0];$("feedback").classList.add("hide");$("next").classList.add("hide");$("answers").innerHTML="";
+const choices=shuffle(q[1].map((v,i)=>({v,correct:i===q[2]})));
+choices.forEach(c=>{const b=document.createElement("button");b.textContent=c.v;b.onclick=()=>answer(b,c.correct,q);$("answers").appendChild(b)})}
+function answer(btn,ok,q){[...$("answers").children].forEach(b=>{b.disabled=true;if(b.textContent===q[1][q[2]])b.classList.add("correct")});if(ok){score++;$("points").textContent="점수 "+score}else{btn.classList.add("wrong");wrong.push(q)}
+$("feedback").textContent=(ok?"정답! ":"오답. 정답은 "+q[1][q[2]]+". ")+q[3];$("feedback").classList.remove("hide");$("next").classList.remove("hide");$("next").textContent=idx===order.length-1?"결과 보기":"다음 문제"}
+function next(){idx++;if(idx<order.length)show();else finish()}
+function finish(){$("play").classList.add("hide");$("end").classList.remove("hide");$("finalscore").textContent=Math.round(score/order.length*100)+"점";$("resultline").textContent=order.length+"문제 중 "+score+"문제 정답 · 오답 "+wrong.length+"개"}
+$("begin").onclick=start;$("next").onclick=next;$("retry").onclick=start;$("review").onclick=()=>{const box=$("wronglist");box.classList.toggle("hide");box.innerHTML=wrong.length?wrong.map(q=>"<p><b>"+q[0]+"</b><br>정답: "+q[1][q[2]]+"</p>").join(""):"<p>오답이 없어. 전부 맞혔어.</p>"}
+</script></section></main></body></html>
